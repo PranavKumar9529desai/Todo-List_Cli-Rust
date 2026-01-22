@@ -1,10 +1,10 @@
-mod cli;
-mod commands;
-mod config;
-mod formatting;
-mod models;
-mod storage;
-mod utils;
+pub mod cli;
+pub mod commands;
+pub mod config;
+pub mod formatting;
+pub mod models;
+pub mod storage;
+pub mod utils;
 
 use clap::Parser;
 use cli::parser::{CliArgs, Commands, ConfigAction};
@@ -54,12 +54,12 @@ fn main() -> anyhow::Result<()> {
             execute_search(&manager, query, r#in);
         }
 
-        Some(Commands::Filter { .. }) => {
-            println!("Filter command coming soon!");
+        Some(Commands::Filter { priority, category, overdue }) => {
+            execute_filter(&manager, priority, category, overdue);
         }
 
-        Some(Commands::Stats { .. }) => {
-            println!("Stats command coming soon!");
+        Some(Commands::Stats { today, upcoming }) => {
+            execute_stats(&manager, today, upcoming);
         }
 
         Some(Commands::Config { action }) => {
@@ -68,15 +68,23 @@ fn main() -> anyhow::Result<()> {
                     println!("{:#?}", app_config);
                 }
                 ConfigAction::Get { key } => {
-                    println!("Get config: {}", key);
+                    match config::loader::get_config_value(&key) {
+                        Ok(value) => println!("{}: {}", key, value),
+                        Err(e) => eprintln!("Error: {}", e),
+                    }
                 }
                 ConfigAction::Set { key, value } => {
-                    println!("Set {} = {}", key, value);
+                    match config::loader::set_config_value(&key, &value) {
+                        Ok(()) => println!("✓ Set {} = {}", key, value),
+                        Err(e) => eprintln!("Error: {}", e),
+                    }
                 }
                 ConfigAction::Reset => {
                     let default_config = models::AppConfig::default();
-                    save_config(&default_config)?;
-                    println!("✓ Config reset to defaults");
+                    match save_config(&default_config) {
+                        Ok(()) => println!("✓ Config reset to defaults"),
+                        Err(e) => eprintln!("Error: {}", e),
+                    }
                 }
             }
         }

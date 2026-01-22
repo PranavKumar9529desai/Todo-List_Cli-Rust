@@ -43,6 +43,53 @@ pub fn save_config(config: &AppConfig) -> Result<()> {
     Ok(())
 }
 
+pub fn get_config_value(key: &str) -> Result<String> {
+    let config = load_config()?;
+    
+    match key {
+        "default_priority" => Ok(config.defaults.priority),
+        "default_category" => Ok(config.defaults.category),
+        "date_format" => Ok(config.defaults.date_format),
+        "time_format" => Ok(config.defaults.time_format),
+        "auto_backup" => Ok(config.storage.auto_backup.to_string()),
+        "backup_count" => Ok(config.storage.backup_count.to_string()),
+        "pretty_json" => Ok(config.storage.pretty_json.to_string()),
+        "theme" => Ok(config.display.theme),
+        "show_timestamps" => Ok(config.display.show_timestamps.to_string()),
+        "show_category" => Ok(config.display.show_category.to_string()),
+        "show_tags" => Ok(config.display.show_tags.to_string()),
+        "highlight_overdue" => Ok(config.display.highlight_overdue.to_string()),
+        "confirm_delete" => Ok(config.behavior.confirm_delete.to_string()),
+        "enable_undo" => Ok(config.behavior.enable_undo.to_string()),
+        _ => Err(anyhow::anyhow!("Unknown config key: {}", key)),
+    }
+}
+
+pub fn set_config_value(key: &str, value: &str) -> Result<()> {
+    let mut config = load_config()?;
+    
+    match key {
+        "default_priority" => config.defaults.priority = value.to_string(),
+        "default_category" => config.defaults.category = value.to_string(),
+        "date_format" => config.defaults.date_format = value.to_string(),
+        "time_format" => config.defaults.time_format = value.to_string(),
+        "auto_backup" => config.storage.auto_backup = value.parse()?,
+        "backup_count" => config.storage.backup_count = value.parse()?,
+        "pretty_json" => config.storage.pretty_json = value.parse()?,
+        "theme" => config.display.theme = value.to_string(),
+        "show_timestamps" => config.display.show_timestamps = value.parse()?,
+        "show_category" => config.display.show_category = value.parse()?,
+        "show_tags" => config.display.show_tags = value.parse()?,
+        "highlight_overdue" => config.display.highlight_overdue = value.parse()?,
+        "confirm_delete" => config.behavior.confirm_delete = value.parse()?,
+        "enable_undo" => config.behavior.enable_undo = value.parse()?,
+        _ => return Err(anyhow::anyhow!("Unknown config key: {}", key)),
+    }
+    
+    save_config(&config)?;
+    Ok(())
+}
+
 pub fn get_data_dir() -> Result<PathBuf> {
     let data_dir = dirs::data_dir()
         .context("Could not determine data directory")?;
